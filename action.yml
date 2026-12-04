@@ -1,5 +1,8 @@
 name: pqc-aware policy check
 description: Evaluate local cryptographic evidence against an independently maintained scope.
+branding:
+  icon: shield
+  color: red
 inputs:
   inventory:
     description: Path to the inventory JSON in the workspace
