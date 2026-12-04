@@ -2,7 +2,7 @@
 
 # pqc-aware
 
-**Check where your systems are ready for post-quantum cryptography—and where the evidence is missing.** Use the agent skill for a read-only review, or the standalone checker to enforce the same policy in CI.
+**Find out which systems use post-quantum cryptography and where you still need evidence.** Use the agent skill for a read-only review, or the standalone checker to enforce the same policy in CI.
 
 ## Install the agent skill
 
@@ -32,7 +32,25 @@ A good review separates the public listener from its backend, the backup cipher 
 | The load balancer forwards to its origin over HTTP | **Fail** for that hop, even when the frontend passes. |
 | A VPN datasheet lists PQ support, but there is no tunnel evidence | **Unknown**, not a pass. |
 
-Works with evidence from **AWS, Google Cloud, Azure, and on-premises systems**. Built-in collectors read selected Terraform resources and saved TLS diagnostics; they do not discover your entire fleet. See [exact coverage and worked examples](docs/platforms.md).
+## Supported environments
+
+You can review a mixed estate in one inventory. The built-in collectors read local Terraform plans and saved TLS diagnostics. They do not sign in to cloud accounts or scan networks.
+
+| Environment | What pqc-aware can assess |
+|---|---|
+| **AWS** | Reads ELBv2 listener and target-group protocols separately, so an HTTPS frontend cannot hide a plaintext origin. Reads the encryption setting on standalone EBS volumes; key wrapping needs separate evidence. |
+| **Google Cloud** | Identifies global HTTP and HTTPS target proxies in Terraform. An HTTP proxy establishes a plaintext termination point; an HTTPS proxy alone does not establish which key exchange clients negotiate. |
+| **Microsoft Azure** | Checks whether a Storage Account permits HTTP on its REST endpoint. Requiring HTTPS does not identify the TLS group or the algorithm used to encrypt stored data. |
+| **On-premises and private cloud** | Imports a saved OpenSSL `s_client -brief` diagnostic from a proxy, appliance, or service. Reports the TLS version and recognized negotiated group for that connection, not every client or backend hop. |
+| **Kubernetes, SaaS, and other environments** | Accepts operator-supplied configuration, observations, and deployment-specific attestations in the same inventory format. No dedicated cluster or SaaS collector is included. |
+
+### What the policy checks
+
+- **Connections and identity:** Evaluate transport, key establishment, and authentication signatures separately. For a site-to-site VPN, supply evidence from both peers; the TLS collector does not parse IPsec negotiations.
+- **Stored data and recovery:** Check the cipher protecting a volume or backup and the scheme wrapping its data key. A backup encrypted with AES can still depend on an RSA-wrapped key for recovery.
+- **Software and firmware:** Review artifact signatures and the algorithms an update or secure-boot verifier accepts. The catalog also covers hashes, message authentication codes, and key derivation.
+
+See the [platform guide](docs/platforms.md) for runnable multicloud and on-premises examples and a VPN evidence checklist.
 
 ## Make it a required CI check
 
@@ -42,7 +60,9 @@ The optional Python CLI runs without an agent. Give it an inventory and an indep
 pqc-aware check inventory.json --scope scope.json --profile enterprise
 ```
 
-Missing evidence and known violations both block the gate. The `enterprise` and `nss` profiles are migration checks, not certifications. See [CLI installation, policies and CI setup](docs/policy-and-ci.md) or inspect the [rule catalog](skills/pqc-aware/references/policy.json).
+The checker blocks on known violations **and** missing evidence. Use `--format json` to retain findings by asset and rule. A time-limited exception can waive a named violation, but it cannot turn missing evidence into a pass.
+
+The `enterprise` and `nss` profiles are migration checks, not certifications. See [CLI installation, policies and CI setup](docs/policy-and-ci.md) or inspect the [rule catalog](skills/pqc-aware/references/policy.json).
 
 ---
 
