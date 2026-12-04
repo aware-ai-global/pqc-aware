@@ -26,7 +26,7 @@ For omp, `.agents/skills/` is a shared discovery root; select a shared-directory
 | [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `.github/skills/` or `.agents/skills/` | `~/.copilot/skills/` or `~/.agents/skills/` | `/skills reload`, then `/skills get pqc-aware`; mention `/pqc-aware` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/` or `.agents/skills/` | `~/.config/opencode/skills/` or `~/.agents/skills/` | Ask it to load skill `pqc-aware` by ID |
 
-**Verification status:** The shared installer discovered the skill in a local checkout and installed it for Codex; omp listed that installed skill. Claude Code installed and enabled the plugin from a local marketplace. These checks verify discovery and installation, not model behavior or a fetch from a published GitHub release. Other entries describe upstream-documented discovery interfaces. Cloud agents and containers do not inherit your laptop's home directory; install where the agent runs. Organization or workspace-trust settings can disable discovery.
+**Verification status:** In a clean consumer project, the shared installer fetched `aware-ai-global/pqc-aware` from GitHub and installed the skill for Codex. omp discovered it, and Claude Code independently installed and enabled `pqc-aware@awareai-pqc` from the public GitHub marketplace. These checks cover installation and discovery, not model behavior. Other entries describe upstream-documented interfaces. Cloud agents and containers do not inherit your laptop's home directory; install where the agent runs. Organization or workspace-trust settings can disable discovery.
 
 ## Offline install and first review
 
