@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {"id": "edge/client-to-lb", "surface": "load-balancer-listener", "uses": [
+      {"purpose": "transport", "scheme": "TLS 1.3", "basis": "configured", "evidence": "example:listener/min-and-max-version"},
+      {"purpose": "key-establishment", "scheme": "X25519MLKEM768", "basis": "configured", "evidence": "example:listener/effective-allowed-groups-only"},
+      {"purpose": "key-establishment", "scheme": "X25519MLKEM768", "basis": "observed", "evidence": "example:connection-log/negotiated-group"},
+      {"purpose": "authentication-signature", "scheme": "unknown", "basis": "unknown", "evidence": null}
+    ]},
+    {"id": "edge/lb-to-origin", "surface": "backend-target-group", "uses": [
+      {"purpose": "transport", "scheme": "plaintext", "basis": "configured", "evidence": "example:origin/protocol-http"}
+    ]},
+    {"id": "data/customer-backup", "surface": "backup", "uses": [
+      {"purpose": "bulk-encryption", "scheme": "AES-256-GCM", "basis": "configured", "evidence": "example:archive/envelope-format"},
+      {"purpose": "key-wrap", "scheme": "RSA-OAEP", "basis": "attested", "evidence": "example:backup-provider/wrapping-attestation"}
+    ]},
+    {"id": "network/branch-vpn", "surface": "vpn", "uses": [
+      {"purpose": "key-establishment", "scheme": "ML-KEM-1024", "basis": "supported", "evidence": "example:gateway/vendor-capability-list"}
+    ]}
+  ]
+}

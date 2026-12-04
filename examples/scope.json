@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {"id": "edge/client-to-lb", "required": {"transport": ["configured"], "key-establishment": ["configured", "observed"], "authentication-signature": ["configured"]}},
+    {"id": "edge/lb-to-origin", "required": {"transport": ["configured"], "key-establishment": ["configured"]}},
+    {"id": "data/customer-backup", "required": {"bulk-encryption": ["configured"], "key-wrap": ["attested"]}},
+    {"id": "network/branch-vpn", "required": {"key-establishment": ["observed"], "authentication-signature": ["configured"]}}
+  ]
+}

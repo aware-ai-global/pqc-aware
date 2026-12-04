@@ -1,0 +1,7 @@
+{
+  "name": "pqc-aware",
+  "description": "Review post-quantum cryptography readiness with evidence-based findings.",
+  "version": "0.1.0",
+  "author": {"name": "AwareAI", "url": "https://awareai.io/"},
+  "license": "Apache-2.0"
+}

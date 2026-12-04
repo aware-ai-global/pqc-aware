@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {"id":"aws_ebs_volume.archive","required":{"bulk-encryption":["configured"],"key-wrap":["attested"]}},
+    {"id":"google_compute_target_http_proxy.edge","required":{"transport":["configured"]}},
+    {"id":"azurerm_storage_account.archive","required":{"transport":["configured"]}}
+  ]
+}

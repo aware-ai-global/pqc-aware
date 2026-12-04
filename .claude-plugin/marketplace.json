@@ -1,0 +1,12 @@
+{
+  "name": "awareai-pqc",
+  "description": "AwareAI's post-quantum cryptography review skill for Claude Code.",
+  "owner": {"name": "AwareAI", "url": "https://awareai.io/"},
+  "plugins": [
+    {
+      "name": "pqc-aware",
+      "source": "./",
+      "description": "Review post-quantum readiness using the pqc-aware skill and offline policy catalog."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "format_version": "1.2",
+  "complete": true,
+  "errored": false,
+  "planned_values": {"root_module": {"resources": [
+    {"address":"aws_ebs_volume.archive","type":"aws_ebs_volume","mode":"managed","provider_name":"registry.terraform.io/hashicorp/aws","values":{"encrypted":true}},
+    {"address":"google_compute_target_http_proxy.edge","type":"google_compute_target_http_proxy","mode":"managed","provider_name":"registry.terraform.io/hashicorp/google","values":{}},
+    {"address":"azurerm_storage_account.archive","type":"azurerm_storage_account","mode":"managed","provider_name":"registry.terraform.io/hashicorp/azurerm","values":{"https_traffic_only_enabled":false}}
+  ]}}
+}

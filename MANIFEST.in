@@ -1,0 +1,4 @@
+include action.yml
+recursive-include docs *.md *.svg
+recursive-include .claude-plugin *.json
+recursive-include examples *.json *.txt

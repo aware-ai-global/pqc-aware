@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "profiles": {
+    "enterprise": "Example migration target for commercial systems. A match is limited to the named purpose and evidence, not a universal recommendation or a compliance determination.",
+    "nss": "Conservative example target for reviewing National Security Systems against selected CNSA 2.0 parameters. Check the governing authority, product, protocol profile and validation separately. Not an NSA approval list, transition schedule or accreditation."
+  },
+  "rules": [
+    {
+      "id": "PQC-KE",
+      "purpose": "key-establishment",
+      "title": "Identify how peers establish the shared key",
+      "allow": {
+        "enterprise": ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "ML-KEM-768", "ML-KEM-1024"],
+        "nss": ["ML-KEM-1024"]
+      },
+      "deny": ["X25519", "secp256r1", "secp384r1", "ECDH", "ECDHE", "DH", "DHE", "RSA key transport", "X25519Kyber768Draft00"],
+      "scope": "The three hybrid names are exact RFC 10024 TLS 1.3 NamedGroups, not VPN, SSH or generic KEM names. Bare ML-KEM tokens are FIPS 203 parameter sets in a documented non-TLS mechanism; never extract the ML-KEM suffix of a group or equate an early Kyber implementation with FIPS 203. Denied ECDH/DH names mean an explicitly classical-only exchange, not a component of a hybrid. The NSS example does not automatically accept a hybrid: consult the applicable protocol/product profile, including for the P-384/ML-KEM-1024 group. A KEM is not authentication, bulk encryption or a key-wrap algorithm.",
+      "sources": ["https://doi.org/10.6028/NIST.FIPS.203", "https://www.rfc-editor.org/rfc/rfc10024", "https://www.nsa.gov/Resources/CNSA-Suite/", "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF"]
+    },
+    {
+      "id": "PQC-AUTH",
+      "purpose": "authentication-signature",
+      "title": "Check the signature protecting each identity or trust decision",
+      "allow": {
+        "enterprise": ["ML-DSA-65", "ML-DSA-87", "SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-256s"],
+        "nss": ["ML-DSA-87"]
+      },
+      "deny": ["RSA", "RSASSA-PSS", "RSASSA-PKCS1-v1_5", "ECDSA", "ECDSA-secp256r1-SHA256", "ECDSA-secp384r1-SHA384", "Ed25519", "Ed448", "DSA", "unsigned"],
+      "scope": "Check the actual signature in its standardized credential/protocol format and the verifier that relies on it. For a certificate chain evaluate issuer signatures, trust-anchor key, and proof of possession separately. A certificate public-key type is not evidence of the issuer's signature or the live handshake signature. The listed PQ names are the specified pure algorithm/parameter sets, not prehash or composite variants. A documented classical-only signature family is enough to identify the migration gap.",
+      "sources": ["https://doi.org/10.6028/NIST.FIPS.204", "https://doi.org/10.6028/NIST.FIPS.205", "https://www.rfc-editor.org/rfc/rfc8446", "https://www.nsa.gov/Resources/CNSA-Suite/"]
+    },
+    {
+      "id": "PQC-ARTIFACT",
+      "purpose": "artifact-signature",
+      "title": "Check the update or release signature accepted by the verifier",
+      "allow": {
+        "enterprise": ["ML-DSA-65", "ML-DSA-87", "SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-256s", "LMS_SHA256_M32_H15/LMOTS_SHA256_N32_W8", "XMSS-SHA2_16_256"],
+        "nss": ["LMS_SHA256_M32_H15/LMOTS_SHA256_N32_W8", "XMSS-SHA2_16_256"]
+      },
+      "deny": ["RSA", "RSASSA-PSS", "RSASSA-PKCS1-v1_5", "ECDSA", "ECDSA-secp256r1-SHA256", "ECDSA-secp384r1-SHA384", "Ed25519", "Ed448", "DSA", "unsigned"],
+      "scope": "Software/firmware signing, including update verification and boot. The NSS example deliberately models only two SP 800-208 stateful parameter configurations; it does not describe every option an authority may authorize. Do not reduce a generic LMS/XMSS capability claim to one of these tokens. Review signing module safeguards against one-time-key reuse, state rollback, cloning, exhaustion and unsafe restore; evaluate verifier enforcement, downgrade and revocation independently. A signature on an image alone cannot establish that the device requires it.",
+      "sources": ["https://doi.org/10.6028/NIST.SP.800-208", "https://www.rfc-editor.org/rfc/rfc8554", "https://www.rfc-editor.org/rfc/rfc8391", "https://doi.org/10.6028/NIST.FIPS.204", "https://doi.org/10.6028/NIST.FIPS.205", "https://www.nsa.gov/Resources/CNSA-Suite/"]
+    },
+    {
+      "id": "PQC-BULK",
+      "purpose": "bulk-encryption",
+      "title": "Check the cipher protecting payloads or stored data",
+      "allow": {
+        "enterprise": ["AES-256-GCM", "XTS-AES-256", "AES-256"],
+        "nss": ["AES-256-GCM", "XTS-AES-256"]
+      },
+      "deny": ["plaintext", "AES-128-GCM", "DES", "3DES", "RC4"],
+      "scope": "AES-256 is an enterprise algorithm-strength-only finding, e.g. for documented AES-256 EBS volume encryption. Use it only when the evidence actually establishes the strength and not the mode; never remove a known mode to get a match. GCM requires proper nonce and tag handling. XTS-AES-256 uses two independent 256-bit AES keys and is only for storage confidentiality; it does not authenticate sectors. No token establishes KMS wrapping, key access controls, integrity of stored objects or module validation. AES-128-GCM is outside this local 256-bit migration target, not a claim that AES-128 is broken.",
+      "sources": ["https://doi.org/10.6028/NIST.FIPS.197-upd1", "https://doi.org/10.6028/NIST.SP.800-38D", "https://doi.org/10.6028/NIST.SP.800-38E", "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html", "https://www.nsa.gov/Resources/CNSA-Suite/"]
+    },
+    {
+      "id": "PQC-WRAP",
+      "purpose": "key-wrap",
+      "title": "Check protection of the data key at each recipient or recovery copy",
+      "allow": {
+        "enterprise": ["AES-256-KW", "AES-256-KWP"],
+        "nss": ["AES-256-KW", "AES-256-KWP"]
+      },
+      "deny": ["RSA-OAEP", "RSAES-PKCS1-v1_5", "plaintext"],
+      "scope": "A 256-bit symmetric key-encryption key used with SP 800-38F key wrap (KW) or padded key wrap (KWP). RSA-OAEP key transport is classical regardless of its hash or modulus. A KMS identifier, provider-managed encryption flag or AES-encrypted payload does not identify the wrap scheme. Assess import/export, escrow, replica, historical wrapped keys and the KEK hierarchy separately.",
+      "sources": ["https://doi.org/10.6028/NIST.SP.800-38F", "https://www.rfc-editor.org/rfc/rfc8017", "https://www.nsa.gov/Resources/CNSA-Suite/"]
+    },
+    {
+      "id": "PQC-HASH",
+      "purpose": "hash",
+      "title": "Identify the digest for the stated integrity requirement",
+      "allow": {
+        "enterprise": ["SHA-256", "SHA-384", "SHA-512"],
+        "nss": ["SHA-384", "SHA-512"]
+      },
+      "deny": ["MD5", "SHA-1"],
+      "scope": "SHA-2 digests, untruncated. A digest alone is not a signature, an authenticator, password storage, or proof of trusted origin. Do not decompose a standardized PQ primitive to evaluate its internal hashes with this application rule.",
+      "sources": ["https://doi.org/10.6028/NIST.FIPS.180-4", "https://www.nsa.gov/Resources/CNSA-Suite/"]
+    },
+    {
+      "id": "PQC-MAC",
+      "purpose": "mac",
+      "title": "Identify the keyed message authenticator",
+      "allow": {
+        "enterprise": ["HMAC-SHA-256", "HMAC-SHA-384", "HMAC-SHA-512"],
+        "nss": ["HMAC-SHA-384", "HMAC-SHA-512"]
+      },
+      "deny": ["HMAC-MD5", "HMAC-SHA-1"],
+      "scope": "Only full-length HMAC tags with high-entropy secret keys. Check tag/key lengths, key separation, verification, and the applicable protocol or acquisition profile. These are example local choices, not a claim that a hash listing approves every HMAC construction. An unkeyed digest is not evidence for this requirement.",
+      "sources": ["https://www.rfc-editor.org/rfc/rfc2104", "https://doi.org/10.6028/NIST.FIPS.180-4", "https://www.nsa.gov/Resources/CNSA-Suite/"]
+    },
+    {
+      "id": "PQC-KDF",
+      "purpose": "kdf",
+      "title": "Identify the key derivation used by the protocol",
+      "allow": {
+        "enterprise": ["HKDF-SHA-256", "HKDF-SHA-384", "HKDF-SHA-512"],
+        "nss": ["HKDF-SHA-384", "HKDF-SHA-512"]
+      },
+      "deny": ["HKDF-SHA-1"],
+      "scope": "RFC 5869 HKDF used as specified by the binding protocol for appropriate input key material. Check context binding and key separation. Not a password-hardening rule. A strong KDF does not repair a classical-only key exchange. For NSS this is a local algorithm screen, not approval to change a protocol's key schedule or invent a new one.",
+      "sources": ["https://www.rfc-editor.org/rfc/rfc5869", "https://www.rfc-editor.org/rfc/rfc8446", "https://www.nsa.gov/Resources/CNSA-Suite/"]
+    },
+    {
+      "id": "PQC-TRANSPORT",
+      "purpose": "transport",
+      "title": "Check the TLS version or plaintext on this hop",
+      "allow": {
+        "enterprise": ["TLS 1.3"],
+        "nss": ["TLS 1.3"]
+      },
+      "deny": ["plaintext", "SSL 3.0", "TLS 1.0", "TLS 1.1", "TLS 1.2"],
+      "scope": "This rule models TLS versions and unprotected traffic on hops requiring protection. TLS 1.3 is a version check only: key exchange, authentication and ciphers are separate. TLS 1.2 misses this target even when an authority permits temporary use during migration. Non-TLS transports require their own protocol assessment; do not relabel IPsec, SSH, or 'HTTPS' as TLS 1.3.",
+      "sources": ["https://www.rfc-editor.org/rfc/rfc8446", "https://www.rfc-editor.org/rfc/rfc9325", "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF"]
+    }
+  ]
+}

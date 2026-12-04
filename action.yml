@@ -1,0 +1,29 @@
+name: pqc-aware policy check
+description: Evaluate local cryptographic evidence against an independently maintained scope.
+inputs:
+  inventory:
+    description: Path to the inventory JSON in the workspace
+    required: true
+  scope:
+    description: Path to an independently protected scope JSON
+    required: true
+  profile:
+    description: enterprise or nss
+    required: false
+    default: enterprise
+runs:
+  using: composite
+  steps:
+    - name: Evaluate PQC policy
+      shell: bash
+      env:
+        INVENTORY: ${{ inputs.inventory }}
+        SCOPE: ${{ inputs.scope }}
+        PROFILE: ${{ inputs.profile }}
+      run: |
+        set -eu
+        venv=$(mktemp -d "$RUNNER_TEMP/pqc-aware.XXXXXXXX")
+        trap 'rm -rf "$venv"' EXIT
+        python3 -I -m venv "$venv"
+        "$venv/bin/python" -I -m pip install --disable-pip-version-check --no-deps "$GITHUB_ACTION_PATH"
+        "$venv/bin/python" -I -m pqc_aware check --format=json --scope="$SCOPE" --profile="$PROFILE" -- "$INVENTORY"

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-aware"
+version = "0.1.0"
+description = "Review post-quantum readiness with an agent. Enforce policy in CI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = []
+
+[project.scripts]
+pqc-aware = "pqc_aware.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["pqc_aware", "pqc_aware.skill"]
+package-dir = {pqc_aware = "src/pqc_aware", "pqc_aware.skill" = "skills/pqc-aware"}
+
+[tool.setuptools.package-data]
+"pqc_aware.skill" = ["SKILL.md", "references/*"]
